@@ -137,7 +137,9 @@
                     <button mat-menu-item (click)="onDeleteColaPanama()">
                       <mat-icon>delete_sweep</mat-icon><span>Eliminar cola panama</span>
                     </button>
-
+                    <button mat-menu-item (click)="onResetPlugin()">
+                      <mat-icon>refresh</mat-icon><span>Reset Plugin</span>
+                    </button>
                     <button mat-menu-item (click)="verificacionDiferenciasDocumentos()">
                       <mat-icon>storage</mat-icon><span>{{ verificando ? 'Verificando servidores...' : 'Verificar
                         Comprobantes' }}</span>
@@ -150,7 +152,8 @@
 
           </ion-col>
           <ion-col sizeXs="12" sizeSm="12" sizeMd="2" sizeLg="2" style="display: flex;justify-content: end;">
-            <div class="card border shadow-sm bg-body-tertiary mb-3" style="padding: 0px;margin-bottom: 0px !important;width: 306px;">
+            <div class="card border shadow-sm bg-body-tertiary mb-3"
+              style="padding: 0px;margin-bottom: 0px !important;width: 306px;">
               <div class="card-body py-2 px-3">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
 

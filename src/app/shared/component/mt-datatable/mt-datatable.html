@@ -1,216 +1,279 @@
-<section class="example-container" style="overflow: auto;padding-bottom: 200px;">
+<section class="table-section">
+  <div class="dynamic-table-container elevated-card" [ngClass]="{ 'desktop-only': isTableMobile }">
+    <table mat-table [dataSource]="dataSource" class="mt-data-table">
 
-    <div class="dynamic-table-container  border rounded" [ngClass]="{'desktop-only':isTableMobile}">
-        <table mat-table [dataSource]="dataSource">
+      @for (col of dataColumns; track col.matColumnDef) {
+        <ng-container [matColumnDef]="col.matColumnDef" [sticky]="col.isSticky">
+          
+          <!-- Encabezado -->
+          <th mat-header-cell *matHeaderCellDef>
+            <div class="head-table">
+              @if (col.extraProperty === 'cStock') {
+                <span
+                  class="status-dot"
+                  [class.is-online]="col.isOnline"
+                  [class.is-offline]="!col.isOnline"
+                  [matTooltip]="col.isOnline ? 'Conectado' : 'Sin conexión'">
+                </span>
+              }
 
-            @for(col of dataColumns; track col.matColumnDef) {
+              <span class="column-title">{{ col.titleColumn }}</span>
 
-            <ng-container [matColumnDef]="col.matColumnDef" [sticky]="col.isSticky">
-                <th mat-header-cell *matHeaderCellDef>
-                    <div class="head-table" style="display: flex; align-items: center;">
-
-                        @if(col.extraProperty === 'cStock') {
-                        <div [matBadge]="1" [class.badge-success]="col.isOnline" [class.badge-danger]="!col.isOnline"
-                            matBadgeSize="small" style="margin-right: 20px; margin-bottom: 8px;">
-                        </div>
-                        }
-
-                        <span class="column-title">{{ col.titleColumn }}</span>
-
-                        <div class="filter-content">
-                            <div class="btn-filter" [matMenuTriggerFor]="filterMenu">
-                                @if(col.filterActive) {
-                                <div matBadge="!" class="badge-danger" matBadgeSize="small"></div>
-                                }
-                                <i class="fa fa-filter"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <mat-menu #filterMenu="matMenu">
-                        @if(col.cboFilter.length) {
-                        <mt-select [isMultiselect]="true" [checkAll]="true" [data]="col.cboFilter"
-                            (selectdOption)="onChangeSelect($event, col.matColumnDef)"
-                            label="Seleccione un departamento" title="Departamento"></mt-select>
-                        } @else {
-                        <mt-input (click)="$event.stopPropagation()"
-                            (keyup)="applyFilterTable($event, col.matColumnDef)" label="Filtro {{col.titleColumn}}"
-                            placeholder="Buscar..."></mt-input>
-                        }
-                    </mat-menu>
-                </th>
-
-
-                @if(col.extraProperty === 'cStock'){
-                <td mat-cell *matCellDef="let element">
-                    {{(element.cStock?.[col.propertyValue] ?? 0)}}
-                </td>
-                }@else{
-                <td mat-cell *matCellDef="let element">
-
-                    @if(col.propertyValue == 'horasEfectivas'){
-                    {{element[col.propertyValue]}} <span style="color: green;"
-                        *ngIf="element['isPapeleta'] == 'con papeleta'">+{{element['horaSolicitada']}}</span>
-                    }@else if(col.propertyValue == 'rango' && element[col.propertyValue] == 'Sin Horario'){
-                    <span class="badge text-bg-danger">
-                        {{element[col.propertyValue]}}
-                    </span>
-                    }@else if(col.propertyValue == 'rango' && element[col.propertyValue] == 'Descanso'){
-                    <span class="badge text-bg-success">
-                        {{element[col.propertyValue]}}
-                    </span>
-                    }@else if(col.propertyValue == 'tardanza' && element[col.propertyValue] == 'correcto'){
-                    <span class="badge text-bg-primary">correcto</span>
-                    }@else if(col.propertyValue == 'tardanza' && element[col.propertyValue] == 'tardanza'){
-                    <span class="badge text-bg-danger">tardanza</span>
-                    }@else if(col.propertyValue == 'isPapeleta' && element[col.propertyValue] == 'con papeleta'){
-                    <span class="badge text-bg-danger">papeleta</span>
-                    }@else if(col.propertyValue == 'isPapeleta' && element[col.propertyValue] == 'sin papeleta'){
-                    <span class="badge text-bg-primary">sin papeleta</span>
-                    }@else if(col.propertyValue == 'jornadaIncompleta' && element[col.propertyValue] == 'completa'){
-                    <span class="badge text-bg-primary">completa</span>
-                    }@else if(col.propertyValue == 'jornadaIncompleta' && element[col.propertyValue] == 'incompleta'){
-                    <span class="badge text-bg-danger">incompleta</span>
-                    }@else if(col.propertyValue == 'excesoBreak' && element[col.propertyValue] == 'verificar'){
-                    <span class="badge text-bg-danger">verificar</span>
-                    }@else if(col.propertyValue == 'excesoBreak' && element[col.propertyValue] == 'correcto'){
-                    <span class="badge text-bg-primary">correcto</span>
-                    }@else if(col.propertyValue == 'marcacionesLen' && (element[col.propertyValue] > 2 ||
-                    element[col.propertyValue] == 1)){
-                    <span class="badge text-bg-danger">{{element[col.propertyValue]}}</span>
-                    }@else if(col.propertyValue == 'marcacionesLen' && element[col.propertyValue] == 2){
-                    <span class="badge text-bg-primary">{{element[col.propertyValue]}}</span>
-                    }@else if(col.propertyValue == 'cStatus' && element[col.propertyValue] == 'Correcto'){
-                    <span class="badge text-bg-primary">Correcto</span>
-                    }@else if(col.propertyValue == 'cStatus' && element[col.propertyValue] == 'Faltante'){
-                    <span class="badge text-bg-danger">Faltante</span>
-                    }@else if(col.propertyValue == 'cEstado' && element[col.propertyValue] == 'Correcto'){
-                    <span class="badge text-bg-primary">Correcto</span>
-                    }@else if(col.propertyValue == 'cEstado' && element[col.propertyValue] == 'Diferencia'){
-                    <span class="badge text-bg-danger">Diferencia</span>
-                    }@else if(col.propertyValue == 'cCotizacion'){
-                    <span class="badge text-bg-primary">{{element[col.propertyValue]}}</span>
-                    }@else if(col.propertyValue == 'cCotiSunat' && element.cCotiSunat == element.cCotizacion){
-                    <span class="badge text-bg-success">{{element[col.propertyValue]}}</span>
-                    } @else if(col.propertyValue == 'cCotiSunat' && element.cCotiSunat != element.cCotizacion){
-                    <span class="badge text-bg-danger">{{element[col.propertyValue]}}</span>
-                    } @else if(col.propertyValue == 'hora_acumulada'){
-                    @if(!element[col.propertyValue].length){
-                    <mat-spinner></mat-spinner>
-                    }@else{
-                    {{element[col.propertyValue]}}
-                    }
-                    }@else if(col.propertyValue == 'estado_auth'){
-                    @if(element[col.propertyValue] == 'aprobado'){
-                    <span class="badge text-bg-success">{{element[col.propertyValue]}}</span>
-                    }@else if(element[col.propertyValue] == 'rechazado'){
-                    <span class="badge text-bg-danger">{{element[col.propertyValue]}}</span>
-                    }@else if(element[col.propertyValue] == 'espera aprobacion' || element[col.propertyValue] ==
-                    'pendiente'){
-                    <span class="badge text-bg-warning">{{element[col.propertyValue]}}</span>
-                    }
-
-                    }@else if(col.propertyValue == 'view_papeleta'){
-                    <button matTooltip="Ver papeleta" id="searchProducto" type="button" class="btn btn-primary btn-sm"
-                        (click)="openDialogBallot(element['codigo_papeleta'])"
-                        style="padding-bottom: 0px;padding-left: 2px;padding-right: 2px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">article_person</mat-icon>
-                    </button>
-                    }@else if(col.propertyValue == 'accion_autorizar'){
-                    <button matTooltip="Aprobar" id="searchProducto" type="button" class="btn btn-success btn-sm"
-                        (click)="onCallback(element,'aprobado')"
-                        style="padding-bottom: 0px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">check_circle</mat-icon>
-                    </button>
-                    <button matTooltip="Rechazar" id="searchProducto" type="button" class="btn btn-danger btn-sm"
-                        (click)="onCallback(element,'rechazar')"
-                        style="padding-bottom: 0px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">cancel</mat-icon>
-                    </button>
-                    <button matTooltip="Marcaciones" id="searchProducto" type="button" class="btn btn-primary btn-sm"
-                        (click)="onCallback(element,'marcaciones')" [disabled]="!isConectedSocket"
-                        style="padding-bottom: 0px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">fingerprint</mat-icon>
-                    </button>
-                    }@else if(col.propertyValue == 'cAccion'){
-                    <button matTooltip="Eliminar" id="searchProducto" type="button" class="btn btn-danger btn-sm"
-                        (click)="onDeleteRow(element)"
-                        style="padding-bottom: 0px;padding-left: 2px;padding-right: 2px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">delete_forever</mat-icon>
-                    </button>
-                    }@else if(col.propertyValue == 'cAccionHorario'){
-                    <button matTooltip="ver" id="searchProducto" type="button" class="btn btn-success btn-sm"
-                        (click)="onSelectedRow(element)"
-                        style="padding-bottom: 0px;padding-left: 2px;padding-right: 2px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">calendar_month</mat-icon>
-                    </button>
-                    }@else if(col.propertyValue == 'accion'){
-
-                    <button matTooltip="Marcaciones" id="searchProducto" type="button" class="btn btn-primary btn-sm"
-                        (click)="openDialog(element['marcaciones'])"
-                        style="padding-bottom: 0px;padding-left: 2px;padding-right: 2px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">fingerprint</mat-icon>
-                    </button>
-
-                    <button *ngIf="element['isPapeleta'] == 'con papeleta'" matTooltip="Ver papeleta"
-                        id="searchProducto" type="button" class="btn btn-primary btn-sm"
-                        (click)="openDialogBallot(element['codigoPapeleta'])"
-                        style="padding-bottom: 0px;padding-left: 2px;padding-right: 2px;padding-top: 0;margin-right: 3px;">
-                        <mat-icon style="margin-top: 6px;">article_person</mat-icon>
-                    </button>
-                    }@else if(col.propertyValue == 'tiempoBreak' && element['excesoBreak'] == true){
-                    <span class="badge text-bg-danger">{{element[col.propertyValue]}}</span>
-                    }@else{
-                    {{element[col.propertyValue]}}
-                    }
-                </td>
+              <button
+                type="button"
+                class="btn-filter"
+                [class.is-active]="col.filterActive"
+                [matMenuTriggerFor]="filterMenu"
+                [matTooltip]="'Filtrar ' + col.titleColumn">
+                @if (col.filterActive) {
+                  <span class="filter-indicator">!</span>
                 }
-            </ng-container>
+                <i class="fa fa-filter"></i>
+              </button>
+            </div>
+
+            <mat-menu #filterMenu="matMenu" class="table-filter-menu">
+              <div (click)="$event.stopPropagation()">
+                @if (col.cboFilter.length) {
+                  <mt-select
+                    [isMultiselect]="true"
+                    [checkAll]="true"
+                    [data]="col.cboFilter"
+                    (selectdOption)="onChangeSelect($event, col.matColumnDef)"
+                    label="Seleccione un departamento"
+                    title="Departamento">
+                  </mt-select>
+                } @else {
+                  <mt-input
+                    (keyup)="applyFilterTable($event, col.matColumnDef)"
+                    label="Filtro {{ col.titleColumn }}"
+                    placeholder="Buscar...">
+                  </mt-input>
+                }
+              </div>
+            </mat-menu>
+          </th>
+
+          <!-- Celda -->
+          <td mat-cell *matCellDef="let element" class="cell-content">
+            @if (col.extraProperty === 'cStock') {
+              <span class="numeric-val">{{ element.cStock?.[col.propertyValue] ?? 0 }}</span>
+            } @else {
+              @switch (col.propertyValue) {
+
+                @case ('horasEfectivas') {
+                  <span>{{ element[col.propertyValue] }}</span>
+                  @if (element['isPapeleta'] === 'con papeleta') {
+                    <span class="extra-hours">+{{ element['horaSolicitada'] }}</span>
+                  }
+                }
+
+                @case ('rango') {
+                  @if (element[col.propertyValue] === 'Sin Horario') {
+                    <span class="chip-pill chip-danger">{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  } @else if (element[col.propertyValue] === 'Descanso') {
+                    <span class="chip-pill chip-success">{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  } @else {
+                    <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  }
+                }
+
+                @case ('tardanza') {
+                  <span class="chip-pill" [class.chip-primary]="element[col.propertyValue] === 'correcto'" [class.chip-danger]="element[col.propertyValue] !== 'correcto'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('isPapeleta') {
+                  <span class="chip-pill" [class.chip-danger]="element[col.propertyValue] === 'con papeleta'" [class.chip-primary]="element[col.propertyValue] !== 'con papeleta'">
+                    {{ element[col.propertyValue] === 'con papeleta' ? 'papeleta' : 'sin papeleta' }}
+                  </span>
+                }
+
+                @case ('jornadaIncompleta') {
+                  <span class="chip-pill" [class.chip-primary]="element[col.propertyValue] === 'completa'" [class.chip-danger]="element[col.propertyValue] !== 'completa'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('excesoBreak') {
+                  <span class="chip-pill" [class.chip-danger]="element[col.propertyValue] === 'verificar'" [class.chip-primary]="element[col.propertyValue] !== 'verificar'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('marcacionesLen') {
+                  <span class="chip-pill" [class.chip-danger]="element[col.propertyValue] > 2 || element[col.propertyValue] == 1" [class.chip-primary]="element[col.propertyValue] == 2">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('cStatus') {
+                  <span class="chip-pill" [class.chip-primary]="element[col.propertyValue] === 'Correcto'" [class.chip-danger]="element[col.propertyValue] !== 'Correcto'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('cEstado') {
+                  <span class="chip-pill" [class.chip-primary]="element[col.propertyValue] === 'Correcto'" [class.chip-danger]="element[col.propertyValue] !== 'Correcto'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('cCotizacion') {
+                  <span class="chip-pill chip-primary">{{ element[col.propertyValue] }}</span>
+                }
+
+                @case ('cCotiSunat') {
+                  <span class="chip-pill" [class.chip-success]="element.cCotiSunat == element.cCotizacion" [class.chip-danger]="element.cCotiSunat != element.cCotizacion">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('hora_acumulada') {
+                  @if (!element[col.propertyValue]?.length) {
+                    <mat-spinner diameter="20"></mat-spinner>
+                  } @else {
+                    <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  }
+                }
+
+                @case ('estado_auth') {
+                  <span class="chip-pill"
+                    [class.chip-success]="element[col.propertyValue] === 'aprobado'"
+                    [class.chip-danger]="element[col.propertyValue] === 'rechazado'"
+                    [class.chip-warning]="element[col.propertyValue] === 'espera aprobacion' || element[col.propertyValue] === 'pendiente'">
+                    {{ element[col.propertyValue] }}
+                  </span>
+                }
+
+                @case ('view_papeleta') {
+                  <div class="action-group">
+                    <button matTooltip="Ver papeleta" type="button" class="action-btn btn-view" (click)="openDialogBallot(element['codigo_papeleta'])">
+                      <mat-icon>article_person</mat-icon>
+                    </button>
+                  </div>
+                }
+
+                @case ('accion_autorizar') {
+                  <div class="action-group">
+                    <button matTooltip="Aprobar" type="button" class="action-btn btn-approve" (click)="onCallback(element, 'aprobado')">
+                      <mat-icon>check_circle</mat-icon>
+                    </button>
+                    <button matTooltip="Rechazar" type="button" class="action-btn btn-deny" (click)="onCallback(element, 'rechazar')">
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                    <button matTooltip="Marcaciones" type="button" class="action-btn btn-view" (click)="onCallback(element, 'marcaciones')" [disabled]="!isConectedSocket">
+                      <mat-icon>fingerprint</mat-icon>
+                    </button>
+                  </div>
+                }
+
+                @case ('cAccion') {
+                  <div class="action-group">
+                    <button matTooltip="Eliminar" type="button" class="action-btn btn-deny" (click)="onDeleteRow(element)">
+                      <mat-icon>delete_forever</mat-icon>
+                    </button>
+                  </div>
+                }
+
+                @case ('cAccionHorario') {
+                  <div class="action-group">
+                    <button matTooltip="Ver horario" type="button" class="action-btn btn-approve" (click)="onSelectedRow(element)">
+                      <mat-icon>calendar_month</mat-icon>
+                    </button>
+                  </div>
+                }
+
+                @case ('accion') {
+                  <div class="action-group">
+                    <button matTooltip="Marcaciones" type="button" class="action-btn btn-view" (click)="openDialog(element['marcaciones'])">
+                      <mat-icon>fingerprint</mat-icon>
+                    </button>
+                    @if (element['isPapeleta'] === 'con papeleta') {
+                      <button matTooltip="Ver papeleta" type="button" class="action-btn btn-view" (click)="openDialogBallot(element['codigoPapeleta'])">
+                        <mat-icon>article_person</mat-icon>
+                      </button>
+                    }
+                  </div>
+                }
+
+                @case ('tiempoBreak') {
+                  @if (element['excesoBreak'] === true) {
+                    <span class="chip-pill chip-danger">{{ element[col.propertyValue] }}</span>
+                  } @else {
+                    <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  }
+                }
+
+                @default {
+                  <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                }
+              }
             }
+          </td>
+        </ng-container>
+      }
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="example-element-row"></tr>
-        </table>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="sticky-header-row"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        class="example-element-row"
+        [class.fila-seleccionada]="row.isSelected">
+      </tr>
+    </table>
 
-        <mat-paginator [pageSizeOptions]="[10, 20, 50, 100]" showFirstLastButtons class="mat-mdc-paginator-sticky">
-        </mat-paginator>
-    </div>
+    <mat-paginator
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      showFirstLastButtons
+      class="mat-mdc-paginator-sticky"
+      *ngIf="isPagenatorVisible">
+    </mat-paginator>
+  </div>
 
-    <div class="mobile-only" *ngIf="isTableMobile">
-        @for (item of dataSource.data; track item) {
-        <div class="papeleta-card">
-            <div class="card-header">
-                <span class="nombre">{{item.nombre_completo}}</span>
-                <span class="status-badge-success" *ngIf="item.estado_auth == 'aprobado'">{{item.estado_auth}}</span>
-                <span class="status-badge-warning" *ngIf="item.estado_auth == 'espera'">{{item.estado_auth}}</span>
-                <span class="status-badge-danger" *ngIf="item.estado_auth == 'rechazado'">{{item.estado_auth}}</span>
-            </div>
-
-            <div class="card-body">
-                <div class="info-grid">
-                    <div class="info-item"><small>USUARIO</small><span>{{item.usuario_modf}}</span></div>
-                    <div class="info-item"><small>TIENDA</small><span>{{item.descripcion}}</span></div>
-                    <div class="info-item"><small>FECHA</small><span>{{item.fecha}}</span></div>
-                    <div class="info-item"><small>HR. EXTRA</small><span>{{item.hr_extra}}</span></div>
-                    <div class="info-item" style="width: 80% !important;"><small>COMENTARIO</small><span
-                            style="word-wrap: break-word;">{{item.comentario}}</span></div>
-                    <div>
-                        <button matTooltip="Marcaciones" id="searchProducto" type="button"
-                            [disabled]="!isConectedSocket" class="btn btn-primary btn-sm"
-                            (click)="onCallback(item,'marcaciones')"
-                            style="padding-bottom: 0px;padding-top: 0;margin-right: 3px;">
-                            <mat-icon style="margin-top: 6px;">fingerprint</mat-icon>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="card-footer">
-                <button class="btn-action deny" (click)="onCallback(item,'rechazar')">RECHAZAR</button>
-                <button class="btn-action approve" (click)="onCallback(item,'aprobado')">APROBAR</button>
-            </div>
+  <!-- Vista móvil -->
+  <div class="mobile-only" *ngIf="isTableMobile">
+    @for (item of dataSource.data; track item) {
+      <div class="papeleta-card">
+        <div class="card-header">
+          <span class="nombre">{{ item.nombre_completo }}</span>
+          <span class="chip-pill"
+            [class.chip-success]="item.estado_auth === 'aprobado'"
+            [class.chip-warning]="item.estado_auth === 'espera'"
+            [class.chip-danger]="item.estado_auth === 'rechazado'">
+            {{ item.estado_auth }}
+          </span>
         </div>
-        }
-    </div>
+
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item"><small>USUARIO</small><span>{{ item.usuario_modf }}</span></div>
+            <div class="info-item"><small>TIENDA</small><span>{{ item.descripcion }}</span></div>
+            <div class="info-item"><small>FECHA</small><span>{{ item.fecha }}</span></div>
+            <div class="info-item"><small>HR. EXTRA</small><span>{{ item.hr_extra }}</span></div>
+            <div class="info-item info-full">
+              <small>COMENTARIO</small>
+              <span class="comentario-text">{{ item.comentario }}</span>
+            </div>
+            <div class="info-action">
+              <button
+                matTooltip="Marcaciones"
+                type="button"
+                class="action-btn btn-view"
+                [disabled]="!isConectedSocket"
+                (click)="onCallback(item, 'marcaciones')">
+                <mat-icon>fingerprint</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn-action deny" (click)="onCallback(item, 'rechazar')">RECHAZAR</button>
+          <button type="button" class="btn-action approve" (click)="onCallback(item, 'aprobado')">APROBAR</button>
+        </div>
+      </div>
+    }
+  </div>
 </section>

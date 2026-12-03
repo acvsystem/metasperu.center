@@ -430,6 +430,52 @@ export class Dashboard {
     });
   }
 
+  onResetPlugin() {
+    this.storeService.callResetPlugin().subscribe({
+      next: (res: any) => {
+        this.onNotification({ message: res?.message });
+        console.log('Reset Plugin:', res);
+      },
+      error: (err) => {
+        this.onNotification({ error: 'error', message: err?.message });
+        console.error('Error al resetear el plugin:', err);
+      }
+    });
+
+    this.storeService.callResetPluginAccounting().subscribe({
+      next: (res: any) => {
+        this.onNotification({ message: res?.message });
+        console.log('Reset Plugin:', res);
+      },
+      error: (err) => {
+        this.onNotification({ error: 'error', message: err?.message });
+        console.error('Error al resetear el plugin:', err);
+      }
+    });
+
+    this.storeService.callResetPluginInventory().subscribe({
+      next: (res: any) => {
+        this.onNotification({ message: res?.message });
+        console.log('Reset Plugin:', res);
+      },
+      error: (err) => {
+        this.onNotification({ error: 'error', message: err?.message });
+        console.error('Error al resetear el plugin:', err);
+      }
+    });
+
+    this.storeService.callResetPluginRH().subscribe({
+      next: (res: any) => {
+        this.onNotification({ message: res?.message });
+        console.log('Reset Plugin:', res);
+      },
+      error: (err) => {
+        this.onNotification({ error: 'error', message: err?.message });
+        console.error('Error al resetear el plugin:', err);
+      }
+    });
+  }
+
   verificacionDiferenciasDocumentos() {
 
     this.panelAbierto = true;

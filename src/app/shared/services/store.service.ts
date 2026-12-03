@@ -628,9 +628,54 @@ export class StoreService {
             .pipe(catchError(this.handleError));
     }
 
+    getInformeGeneral(queryParams: any): Observable<any> {
+        let httpParams = new HttpParams();
+        Object.keys(queryParams || {}).forEach((key) => {
+            const value = queryParams[key];
+            if (value !== undefined && value !== null && value !== '') {
+                httpParams = httpParams.set(key, String(value));
+            }
+        });
+
+        return this.http.get<any>(`${this.API_URL}/api/reports/informe-general`, { params: httpParams })
+            .pipe(catchError(this.handleError));
+    }
+
     callStatusCronDocBDS(): Observable<any> {
         return this.http.get(
             `${this.API_URL}/api/cron/verificacion-diferencias-documentos-bds`
+        ).pipe(
+            catchError(this.handleError)
+        );
+    }
+
+    callResetPlugin(): Observable<any> {
+        return this.http.get(
+            `${this.API_URL}/api/reset/plugin`
+        ).pipe(
+            catchError(this.handleError)
+        );
+    }
+
+    callResetPluginInventory(): Observable<any> {
+        return this.http.get(
+            `${this.API_URL_INVENTORY}/api/reset/plugin`
+        ).pipe(
+            catchError(this.handleError)
+        );
+    }
+
+    callResetPluginRH(): Observable<any> {
+        return this.http.get(
+            `${this.API_URL_RESOURCES_HUMAN}/api/reset/plugin`
+        ).pipe(
+            catchError(this.handleError)
+        );
+    }
+
+    callResetPluginAccounting(): Observable<any> {
+        return this.http.get(
+            `${this.API_URL_ACCOUNTING}/api/reset/plugin`
         ).pipe(
             catchError(this.handleError)
         );

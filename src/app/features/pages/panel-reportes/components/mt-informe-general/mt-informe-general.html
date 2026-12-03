@@ -1,0 +1,32 @@
+<div class="reporte-container">
+
+    <!-- CABECERA -->
+    <div class="header">
+        <div class="title">
+            <h2>Informe General</h2>
+            <p class="subtitle">Reporte consolidado de todas las tiendas</p>
+        </div>
+
+        <div class="filters">
+            <div class="date-group">
+                <label>Desde</label>
+                <input type="date" [(ngModel)]="fechaDesde">
+            </div>
+            <div class="date-group">
+                <label>Hasta</label>
+                <input type="date" [(ngModel)]="fechaHasta">
+            </div>
+            <button class="btn-primary" (click)="solicitarReporte()" [disabled]="loading">
+                <span *ngIf="!loading">Generar Reporte</span>
+                <span *ngIf="loading">Cargando...</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLA DE RESULTADOS -->
+    <div class="table-container" *ngIf="dataTable.length > 0">
+        <mt-datatable [dataIn]="dataTable" [dataColumnsIn]="columnsTable" [isTableMobile]="false" [isPagenatorVisible]="false"
+            [extraColumns]="displayedColumnsTable">
+        </mt-datatable>
+    </div>
+</div>

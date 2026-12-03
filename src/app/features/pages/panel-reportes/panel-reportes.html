@@ -38,6 +38,8 @@
         <div class="contenido-reporte">
             <mt-informe-rendimiento [tiendas]="listaTiendas" *ngIf="reporteSeleccionado === 'informe-rendimiento'">
             </mt-informe-rendimiento>
+            <mt-informe-general  [tiendas]="listaTiendas" *ngIf="reporteSeleccionado === 'informe-general'">
+            </mt-informe-general>
         </div>
 
     </div>

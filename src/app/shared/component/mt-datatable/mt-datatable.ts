@@ -24,6 +24,7 @@ export class MtDatatable implements OnInit, OnChanges, AfterViewInit {
   @Input() isFeriado: boolean = false;
   @Input() isTableMobile: boolean = false;
   @Input() isConectedSocket: boolean = false;
+  @Input() isPagenatorVisible: boolean = true;
   @Output() currentDataFilter = new EventEmitter<any[]>();
   @Output() rowSelected = new EventEmitter<any[]>();
   @Output() callback = new EventEmitter<any[]>();
@@ -197,6 +198,7 @@ export interface columnsTable {
   matColumnDef: string;
   titleColumn: string;
   propertyValue: string;
+  symbol?: string;
   extraProperty?: string;
   filterActive: boolean;
   isCboFilter: boolean;

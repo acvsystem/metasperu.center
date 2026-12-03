@@ -84,6 +84,7 @@ import { RrwebSessions } from './features/pages/rrweb-sessions/rrweb-sessions';
 import { ApiLogs } from './features/pages/api-logs/api-logs';
 import { PanelReportes } from './features/pages/panel-reportes/panel-reportes';
 import { MtInformeRendimiento } from './features/pages/panel-reportes/components/mt-informe-rendimiento/mt-informe-rendimiento';
+import { MtInformeGeneral } from './features/pages/panel-reportes/components/mt-informe-general/mt-informe-general';
 
 registerLocaleData(localeEsPe);
 @NgModule({
@@ -139,7 +140,8 @@ registerLocaleData(localeEsPe);
     RrwebSessions,
     ApiLogs,
     PanelReportes,
-    MtInformeRendimiento
+    MtInformeRendimiento,
+    MtInformeGeneral
   ],
   imports: [
     IonicModule.forRoot(),

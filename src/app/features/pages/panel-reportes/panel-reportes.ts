@@ -15,6 +15,12 @@ export class PanelReportes {
       nombre: 'Informe de Rendimiento',
       descripcion: 'Venta por departamento',
       icono: '📊'
+    },
+    {
+      id: 'informe-general',
+      nombre: 'Informe General',
+      descripcion: 'Resumen de operaciones',
+      icono: '📊'
     }
     // Aquí puedes agregar más reportes en el futuro
   ];

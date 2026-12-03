@@ -96,9 +96,13 @@ export class SocketService {
     onRefreshColaPanama(callback: (data: any) => void) {
         this.socket?.on('transaction_refresh_dashboard', callback);
     }
-
+    
     onInformeRendimiento(callback: (data: any) => void) {
         this.socket?.on('response_informe_rendimiento', callback);
+    }
+
+    onInformeGeneral(callback: (data: any) => void) {
+        this.socket?.on('response_informe_venta_general', callback);
     }
 
     onRespuestaDiferenciasDocumentos(callback: (data: any) => void) {
