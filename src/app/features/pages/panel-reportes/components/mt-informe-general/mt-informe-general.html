@@ -4,7 +4,7 @@
     <div class="header">
         <div class="title">
             <div style="display: flex; align-items: center;">
-                <h2>Informe General </h2> <span class="value" *ngIf="seriesRecibidas.length > 0" style="margin-left: 10px;margin-right: 10px;"> - {{
+                <h2>Informe de Ventas </h2> <span class="value" *ngIf="seriesRecibidas.length > 0" style="margin-left: 10px;margin-right: 10px;"> - {{
                     seriesFiltradas.length }} / {{ tiendas.length }}</span>
                 <!-- Icono de advertencia -->
                 <button class="btn-warning" *ngIf="tiendasPendientes.length > 0 && seriesRecibidas.length > 0" (click)="abrirPendientes()"
