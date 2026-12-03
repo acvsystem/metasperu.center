@@ -57,6 +57,7 @@ export class MtInformeGwp implements OnInit, OnDestroy {
   errorMsg: string = '';
   filtroSerie = '';
   dataTable: any[] = [];
+  tiendaVS: any[] = [];
   titleLoader = 'Cargando Reportes GWP...';
   columnsData: tableColumns[] = [
     { isSticky: false, matColumnDef: 'fecha', titleColumn: 'Fecha', propertyValue: 'Fecha', filterActive: false, isCboFilter: false, cboFilter: [] },
@@ -86,12 +87,19 @@ export class MtInformeGwp implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.escucharRespuestas();
+    this.tiendaVS = this.tiendasSerieH.map((t) => ({ serie: t.serie }));
   }
 
   ngOnDestroy(): void {
     this.clearLoadingTimeout();
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  get tiendasSerieH(): Tienda[] {
+    return (this.tiendas ?? []).filter((t) =>
+      t.serie?.trim().toUpperCase().startsWith('H')
+    );
   }
 
   // ===================== SOCKET =====================
