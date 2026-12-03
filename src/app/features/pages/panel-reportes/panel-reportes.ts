@@ -21,6 +21,12 @@ export class PanelReportes {
       nombre: 'Informe de Venta',
       descripcion: 'Resumen de operaciones',
       icono: '📊'
+    },
+    {
+      id: 'informe-gwp',
+      nombre: 'Informe de Venta GWP',
+      descripcion: 'Resumen de operaciones GWP',
+      icono: '📊'
     }
     // Aquí puedes agregar más reportes en el futuro
   ];

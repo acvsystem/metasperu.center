@@ -1,0 +1,59 @@
+<div class="reporte-container">
+
+    <!-- CABECERA -->
+    <div class="header">
+        <div class="title">
+            <div style="display: flex; align-items: center;">
+                <h2>Informe de GWP </h2>
+            </div>
+            <p class="subtitle">Reporte de GWP por tiendas</p>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="filters">
+            <div class="filtro-item">
+                <label>Tienda</label>
+                <select [(ngModel)]="filtroSerie">
+                    <option value="">Todas las tiendas</option>
+                    <option *ngFor="let tienda of tiendas" [value]="tienda.serie">
+                        {{ getNombreTienda(tienda.serie) }} ({{ tienda.serie }})
+                    </option>
+                </select>
+            </div>
+            <div class="date-group">
+                <label>Desde</label>
+                <input type="date" [(ngModel)]="fechaDesde">
+            </div>
+            <div class="date-group">
+                <label>Hasta</label>
+                <input type="date" [(ngModel)]="fechaHasta">
+            </div>
+            <button class="btn-primary" (click)="solicitarReporte()" [disabled]="loading">
+                <span *ngIf="!loading">Generar Reporte</span>
+                <span *ngIf="loading">Cargando...</span>
+            </button>
+
+            <button type="button" class="btn-excel" [disabled]="loading || !dataTable?.length"
+                (click)="exportarExcel()">
+                <i class="fa fa-file-excel"></i>
+                <span>Exportar Excel</span>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- TABLA DE RESULTADOS -->
+    <div class="table-container">
+        <mt-datatable [dataIn]="dataTable" [dataColumnsIn]="columnsTable" [isTableMobile]="false"
+            [isPagenatorVisible]="true" [extraColumns]="displayedColumnsTable">
+        </mt-datatable>
+    </div>
+</div>
+
+@if (errorMsg.length) {
+<mt-notification [type]="typeNotification" [message]="errorMsg"
+ (onClose)="cerrarNotificacion()"></mt-notification>
+}
+
+
+<mt-loader *ngIf="loading" [title]="titleLoader"></mt-loader>

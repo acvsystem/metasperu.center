@@ -641,6 +641,19 @@ export class StoreService {
             .pipe(catchError(this.handleError));
     }
 
+    getInformeGWP(queryParams: any): Observable<any> {
+        let httpParams = new HttpParams();
+        Object.keys(queryParams || {}).forEach((key) => {
+            const value = queryParams[key];
+            if (value !== undefined && value !== null && value !== '') {
+                httpParams = httpParams.set(key, String(value));
+            }
+        });
+
+        return this.http.get<any>(`${this.API_URL}/api/reports/informe-gwp`, { params: httpParams })
+            .pipe(catchError(this.handleError));
+    }
+
     callStatusCronDocBDS(): Observable<any> {
         return this.http.get(
             `${this.API_URL}/api/cron/verificacion-diferencias-documentos-bds`
