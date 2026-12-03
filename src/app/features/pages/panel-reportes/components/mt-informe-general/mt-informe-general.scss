@@ -1,6 +1,6 @@
 .reporte-container {
     height: 100%; // ocupa todo el alto disponible
-   // overflow-y: auto; // ← ESTE es el que permite scrollear
+    // overflow-y: auto; // ← ESTE es el que permite scrollear
     -webkit-overflow-scrolling: touch;
     padding: 16px;
     background: #f4f6f9;
@@ -11,6 +11,14 @@
 
     @media (min-width: 768px) {
         padding: 24px;
+    }
+
+    @media (min-width: 300px) {
+        overflow-y: auto; // ← ESTE es el que permite scrollear
+        padding: 24px;
+        padding-right: 10px !important;
+        padding-left: 10px !important;
+        padding-bottom: 10px !important; // espacio extra al final para scroll
     }
 }
 

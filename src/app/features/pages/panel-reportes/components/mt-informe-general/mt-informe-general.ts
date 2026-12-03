@@ -45,11 +45,16 @@ interface Tienda {
 })
 export class MtInformeGeneral implements OnInit {
   @Input() tiendas: Tienda[] = [];
-
+  seriesRecibidas: string[] = [];
+  seriesFiltradas: string[] = [];
   fechaDesde: string = new Date().toISOString().substring(0, 10);
   fechaHasta: string = new Date().toISOString().substring(0, 10);
   loading = false;
-
+  // Filtros
+  filtroTexto = '';
+  filtroMarca = '';
+  filtroSerie = '';
+  marcasDisponibles: string[] = [];
   dataTable: FilaInformeGeneral[] = [];
   columnsData: tableColumns[] = [
     { isSticky: false, matColumnDef: 'tienda', titleColumn: 'Tienda', propertyValue: 'Nombre', filterActive: false, isCboFilter: false, cboFilter: [] },
@@ -66,7 +71,7 @@ export class MtInformeGeneral implements OnInit {
   constructor(
     private socketService: SocketService,
     private storeService: StoreService
-  ) {}
+  ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['tiendas'] && changes['tiendas'].currentValue) {
@@ -127,6 +132,35 @@ export class MtInformeGeneral implements OnInit {
         return;
       }
 
+
+      if (!this.seriesRecibidas.includes(respuesta.serie)) {
+        this.seriesRecibidas = [...this.seriesRecibidas, respuesta.serie].sort();
+      }
+
+      console.log(this.tiendas);
+      if (this.seriesRecibidas.length >= this.tiendas.length) {
+        this.loading = false;
+      }
+
+      this.seriesFiltradas = this.seriesRecibidas.filter(serie => {
+        const texto = (this.filtroTexto || '').toLowerCase().trim();
+        const nombre = this.getNombreTienda(serie).toLowerCase();
+        const marca = this.getMarcaTienda(serie).toLowerCase();
+        const serieFiltro = (this.filtroSerie || '').trim();
+        const marcaFiltro = (this.filtroMarca || '').toLowerCase().trim();
+
+        if (texto && !nombre.includes(texto) && !serie.toLowerCase().includes(texto)) {
+          return false;
+        }
+        if (marcaFiltro && marca !== marcaFiltro) {
+          return false;
+        }
+        if (serieFiltro && serie !== serieFiltro) {
+          return false;
+        }
+        return true;
+      });
+
       const mapaActualizaciones = new Map<string, MetricaTiendaSocket>();
       for (const item of respuesta.data) {
         const clave = (item.Serie ?? respuesta.serie ?? '').trim().toUpperCase();
@@ -164,6 +198,39 @@ export class MtInformeGeneral implements OnInit {
       TotalUnidades: 0,
       TipoCambio: 0,
     }));
+  }
+
+  // ===================== TIENDAS =====================
+  extraerMarcas(): void {
+    const marcas = this.tiendas.map(t => t.marca).filter(Boolean);
+    this.marcasDisponibles = [...new Set(marcas)].sort();
+  }
+
+  getNombreTienda(serie: string): string {
+    const tienda = this.tiendas.find(t => t.serie === serie);
+    return tienda ? tienda.nombre : serie;
+  }
+
+  getMarcaTienda(serie: string): string {
+    const tienda = this.tiendas.find(t => t.serie === serie);
+    return tienda ? tienda.marca : '';
+  }
+
+  // ===== PENDIENTES =====
+  mostrarPopupPendientes = false;
+
+  get tiendasPendientes(): Tienda[] {
+    return this.tiendas.filter(t => !this.seriesRecibidas.includes(t.serie));
+  }
+
+  abrirPendientes(): void {
+    if (this.tiendasPendientes.length > 0) {
+      this.mostrarPopupPendientes = true;
+    }
+  }
+
+  cerrarPendientes(): void {
+    this.mostrarPopupPendientes = false;
   }
 }
 

@@ -3,7 +3,17 @@
     <!-- CABECERA -->
     <div class="header">
         <div class="title">
-            <h2>Informe General</h2>
+            <div style="display: flex; align-items: center;">
+                <h2>Informe General </h2> <span class="value" *ngIf="seriesRecibidas.length > 0" style="margin-left: 10px;margin-right: 10px;"> - {{
+                    seriesFiltradas.length }} / {{ tiendas.length }}</span>
+                <!-- Icono de advertencia -->
+                <button class="btn-warning" *ngIf="tiendasPendientes.length > 0 && seriesRecibidas.length > 0" (click)="abrirPendientes()"
+                    [attr.title]="'Sin respuesta (' + tiendasPendientes.length + ')'"
+                    [attr.aria-label]="'Sin respuesta'">
+                    ⚠️
+                    <span class="badge-count">{{ tiendasPendientes.length }}</span>
+                </button>
+            </div>
             <p class="subtitle">Reporte consolidado de todas las tiendas</p>
         </div>
 
@@ -23,10 +33,45 @@
         </div>
     </div>
 
+    <!-- LOADING -->
+    <div class="loading-bar" *ngIf="loading">
+        <div class="spinner"></div>
+        <span>Esperando respuesta de las tiendas... ({{ seriesRecibidas.length }}/{{ tiendas.length }})</span>
+    </div>
+
+
+
     <!-- TABLA DE RESULTADOS -->
     <div class="table-container" *ngIf="dataTable.length > 0">
-        <mt-datatable [dataIn]="dataTable" [dataColumnsIn]="columnsTable" [isTableMobile]="false" [isPagenatorVisible]="false"
-            [extraColumns]="displayedColumnsTable">
+        <mt-datatable [dataIn]="dataTable" [dataColumnsIn]="columnsTable" [isTableMobile]="false"
+            [isPagenatorVisible]="false" [extraColumns]="displayedColumnsTable">
         </mt-datatable>
+    </div>
+</div>
+
+
+<!-- ===================== POPUP PENDIENTES ===================== -->
+<div class="popup-overlay" *ngIf="mostrarPopupPendientes" (click)="cerrarPendientes()">
+    <div class="popup-box" (click)="$event.stopPropagation()">
+
+        <div class="popup-header">
+            <h3>⚠️ Sin respuesta ({{ tiendasPendientes.length }})</h3>
+            <button class="popup-close" (click)="cerrarPendientes()">✕</button>
+        </div>
+
+        <div class="popup-body">
+            <div class="popup-item" *ngFor="let t of tiendasPendientes">
+                <span class="popup-serie">{{ t.serie }}</span>
+                <div class="popup-info">
+                    <span class="popup-nombre">{{ t.nombre }}</span>
+                    <span class="popup-marca">{{ t.marca }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="popup-footer">
+            <button class="btn-cerrar-popup" (click)="cerrarPendientes()">Cerrar</button>
+        </div>
+
     </div>
 </div>

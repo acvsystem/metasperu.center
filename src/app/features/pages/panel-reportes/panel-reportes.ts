@@ -18,7 +18,7 @@ export class PanelReportes {
     },
     {
       id: 'informe-general',
-      nombre: 'Informe General',
+      nombre: 'Informe de Venta',
       descripcion: 'Resumen de operaciones',
       icono: '📊'
     }
@@ -830,6 +830,27 @@ export class PanelReportes {
           "active": true
         }
       ],
+      "terminales": [],
+      "comprobantes": 0,
+      "transacciones": 0,
+      "clientes": 0,
+      "clientesLoading": false,
+      "transaccionesLoading": false,
+      "comprobantesLoading": false
+    },
+        {
+      "id": 18,
+      "serie": "HG",
+      "nombre": "VSFA ECOMMERCE",
+      "codigo_almacen": "HGV",
+      "unidad_servicio": "VS",
+      "marca": "VS",
+      "email": "vsjockeyplaza@metasperu.com",
+      "codigo_ejb": "0008",
+      "estado": "ACTIVO",
+      "tipo_tienda": "VSFA",
+      "online": false,
+      "traffic": [],
       "terminales": [],
       "comprobantes": 0,
       "transacciones": 0,
