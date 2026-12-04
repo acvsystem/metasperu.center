@@ -204,6 +204,7 @@ export interface columnsTable {
   isCboFilter: boolean;
   cboFilter: cbo[];
   isOnline?: boolean;
+  isPipeMoney?: boolean;
 }
 
 export interface cbo {

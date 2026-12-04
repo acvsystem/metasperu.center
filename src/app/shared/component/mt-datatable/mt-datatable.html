@@ -207,7 +207,11 @@
                 }
 
                 @default {
-                  <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  @if(col.isPipeMoney){
+                    <span>{{ col.symbol }} {{ element[col.propertyValue] | number:'1.2-2':'es-PE' }} </span>
+                  }@else{
+                    <span>{{ col.symbol }} {{ element[col.propertyValue] }}</span>
+                  }
                 }
               }
             }

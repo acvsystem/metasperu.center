@@ -57,12 +57,12 @@ export class MtInformeGeneral implements OnInit {
   marcasDisponibles: string[] = [];
   dataTable: FilaInformeGeneral[] = [];
   columnsData: tableColumns[] = [
-    { isSticky: false, matColumnDef: 'tienda', titleColumn: 'Tienda', propertyValue: 'Nombre', filterActive: false, isCboFilter: false, cboFilter: [] },
-    { isSticky: false, matColumnDef: 'venta_soles', titleColumn: 'Soles', symbol: 'S/', propertyValue: 'TotalSoles', filterActive: false, isCboFilter: false, cboFilter: [] },
-    { isSticky: false, matColumnDef: 'ventas_dolares', titleColumn: 'Dólares', symbol: '$', propertyValue: 'TotalDolares', filterActive: false, isCboFilter: false, cboFilter: [] },
-    { isSticky: false, matColumnDef: 'total_ticket', titleColumn: 'Tickets', symbol: '', propertyValue: 'TotalTickets', filterActive: false, isCboFilter: false, cboFilter: [] },
-    { isSticky: false, matColumnDef: 'total_unidades', titleColumn: 'Unidades', symbol: '', propertyValue: 'TotalUnidades', filterActive: false, isCboFilter: false, cboFilter: [] },
-    { isSticky: false, matColumnDef: 'tipo_cambio', titleColumn: 'Tipo Cambio', symbol: 'S/', propertyValue: 'TipoCambio', filterActive: false, isCboFilter: false, cboFilter: [] },
+    { isSticky: false, matColumnDef: 'tienda', titleColumn: 'Tienda', propertyValue: 'Nombre', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: false },
+    { isSticky: false, matColumnDef: 'venta_soles', titleColumn: 'Soles', symbol: 'S/', propertyValue: 'TotalSoles', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: true },
+    { isSticky: false, matColumnDef: 'ventas_dolares', titleColumn: 'Dólares', symbol: '$', propertyValue: 'TotalDolares', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: true },
+    { isSticky: false, matColumnDef: 'total_ticket', titleColumn: 'Tickets', symbol: '', propertyValue: 'TotalTickets', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: true },
+    { isSticky: false, matColumnDef: 'total_unidades', titleColumn: 'Unidades', symbol: '', propertyValue: 'TotalUnidades', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: true },
+    { isSticky: false, matColumnDef: 'tipo_cambio', titleColumn: 'Tipo Cambio', symbol: 'S/', propertyValue: 'TipoCambio', filterActive: false, isCboFilter: false, cboFilter: [],isPipeMoney: true },
   ];
 
   columnsTable = [...this.columnsData];
@@ -244,4 +244,5 @@ export interface tableColumns {
   filterActive: boolean;
   isCboFilter: boolean;
   cboFilter: Array<any>;
+  isPipeMoney?: boolean;
 }
