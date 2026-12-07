@@ -312,6 +312,9 @@ td.mat-mdc-cell {
 
   .mobile-only {
     display: block;
+    max-height: calc(100vh - 180px); // Ajusta 180px según el alto de tu header y título
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch; // Scroll fluido en iOS/Android
     padding: 8px 4px 40px;
   }
 
@@ -403,3 +406,15 @@ td.mat-mdc-cell {
     }
   }
 }
+
+// Estilo para que el scroll sea suave
+.table-responsive {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+  }
+}
+
