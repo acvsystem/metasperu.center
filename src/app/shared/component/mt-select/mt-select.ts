@@ -17,6 +17,7 @@ export class MtSelect {
   @Input() checkAll: boolean = false;
   @Input() id: string = "";
   @Input() autoValue: string = "";
+  @Input() textDefault: string = "";
   isAllSelected = false;
 
   isIndeterminate = false;
@@ -59,6 +60,10 @@ export class MtSelect {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+
+    if (changes['textDefault'] && changes['textDefault'].currentValue) {
+      this.selectedText = changes['textDefault'].currentValue;
+    }
 
     if (changes['data'] && changes['data'].currentValue) {
       this.customAlertOptions.header = this.title;

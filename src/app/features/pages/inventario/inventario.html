@@ -9,7 +9,7 @@
   <ion-row class="ion-align-items-end ion-margin-bottom">
     <ion-col size="12" size-md="4" size-lg="2" *ngIf="marcaSelected == 'OF'">
       <div class="control-container">
-        <mt-select [data]="dataSelectStore" label="Seleccione Unidad Servicio" title="Tienda"
+        <mt-select [data]="dataSelectStore" [textDefault]="'Seleccionar marca'" label="Seleccione Unidad Servicio" title="Tienda"
           (selectdOption)="onChangeSelect($event)">
         </mt-select>
       </div>
@@ -72,7 +72,7 @@
     </ion-col>
   </ion-row>
 
-  <ion-row>
+  <ion-row style="overflow: auto;max-height: 500px;">
     <ion-col size="12">
       <div class="table-card">
         <mt-datatable [dataIn]="dataInventory" [dataColumnsIn]="expColumnsInventory"
