@@ -52,7 +52,6 @@ $text-muted: #64748b;
   border-spacing: 0;
 }
 
-// Encabezado fijo y limpio
 .sticky-header-row {
   background-color: $surface-header !important;
   height: 46px;
@@ -149,6 +148,22 @@ td.mat-mdc-cell {
   vertical-align: middle;
 }
 
+// Fila final de totales
+tr.mat-mdc-footer-row {
+  height: 46px;
+  background-color: $surface-header;
+}
+
+td.mat-mdc-footer-cell.total-cell {
+  color: $text-main;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-top: 2px solid $border-color;
+}
+
 .fila-seleccionada {
   background-color: rgba(29, 66, 186, 0.08) !important;
 
@@ -162,9 +177,17 @@ td.mat-mdc-cell {
 }
 
 @keyframes pulse-update {
-  0% { background-color: transparent; }
-  45% { background-color: rgba(29, 66, 186, 0.14); }
-  100% { background-color: transparent; }
+  0% {
+    background-color: transparent;
+  }
+
+  45% {
+    background-color: rgba(29, 66, 186, 0.14);
+  }
+
+  100% {
+    background-color: transparent;
+  }
 }
 
 .extra-hours {
@@ -173,7 +196,7 @@ td.mat-mdc-cell {
   margin-left: 4px;
 }
 
-// Chips de estado uniformes
+// Chips de estado
 .chip-pill {
   display: inline-flex;
   align-items: center;
@@ -207,7 +230,7 @@ td.mat-mdc-cell {
   color: #b91c1c;
 }
 
-// Botones de acción compactos y centrados
+// Botones de acción
 .action-group {
   display: inline-flex;
   align-items: center;
@@ -223,7 +246,10 @@ td.mat-mdc-cell {
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    opacity 0.15s ease,
+    background-color 0.15s ease;
 
   mat-icon {
     font-size: 17px;
@@ -312,9 +338,9 @@ td.mat-mdc-cell {
 
   .mobile-only {
     display: block;
-    max-height: calc(100vh - 180px); // Ajusta 180px según el alto de tu header y título
+    max-height: calc(100vh - 180px);
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch; // Scroll fluido en iOS/Android
+    -webkit-overflow-scrolling: touch;
     padding: 8px 4px 40px;
   }
 
@@ -407,14 +433,14 @@ td.mat-mdc-cell {
   }
 }
 
-// Estilo para que el scroll sea suave
+// Scrollbar
 .table-responsive {
   &::-webkit-scrollbar {
     width: 6px;
   }
+
   &::-webkit-scrollbar-thumb {
     background: #c1c1c1;
     border-radius: 10px;
   }
 }
-

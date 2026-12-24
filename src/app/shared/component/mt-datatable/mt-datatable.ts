@@ -1,13 +1,21 @@
-import { Component, inject, EventEmitter, Input, Output, SimpleChanges, ViewChild, ChangeDetectorRef, OnInit, OnChanges, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  EventEmitter,
+  Input,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectorRef,
+  OnInit,
+  OnChanges,
+  AfterViewInit
+} from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import {
-  MatDialog,
-  MAT_DIALOG_DATA,
-  MatDialogTitle,
-  MatDialogContent,
-} from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
+
 import { MtMarcacionesEmployes } from './component/mt-marcaciones-employes/mt-marcaciones-employes';
 import { MtViewPapeleta } from '@metasperu/component/mt-view-papeleta/mt-view-papeleta';
 
@@ -21,10 +29,11 @@ export class MtDatatable implements OnInit, OnChanges, AfterViewInit {
   @Input() dataIn: any[] = [];
   @Input() dataColumnsIn: columnsTable[] = [];
   @Input() extraColumns: string[] = [];
-  @Input() isFeriado: boolean = false;
-  @Input() isTableMobile: boolean = false;
-  @Input() isConectedSocket: boolean = false;
-  @Input() isPagenatorVisible: boolean = true;
+  @Input() isFeriado = false;
+  @Input() isTableMobile = false;
+  @Input() isConectedSocket = false;
+  @Input() isPagenatorVisible = true;
+
   @Output() currentDataFilter = new EventEmitter<any[]>();
   @Output() rowSelected = new EventEmitter<any[]>();
   @Output() callback = new EventEmitter<any[]>();
@@ -36,48 +45,104 @@ export class MtDatatable implements OnInit, OnChanges, AfterViewInit {
   dataColumns: columnsTable[] = [];
   displayedColumns: string[] = [];
   filterValues: Record<string, any> = {};
+
   dialog = inject(MatDialog);
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit() {
+  ngOnInit(): void {}
 
-  }
-
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    // 1. Cambio en los datos de las filas
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes['dataIn'] && this.dataIn) {
-
       this.dataSource = new MatTableDataSource(this.dataIn);
 
       this.dataSource.paginator = this.paginator;
       this.dataSource.sort = this.sort;
+
       this.onParserFilterCbo();
       this.setupFilterPredicate();
     }
 
-    // 2. Cambio en las definiciones de columnas (Aquí entra isOnline)
     if (changes['dataColumnsIn'] && this.dataColumnsIn) {
-      // Usamos map para asegurar nuevas referencias y que detectChanges funcione
       this.dataColumns = [...this.dataColumnsIn];
       this.onParserFilterCbo();
     }
 
-    // 3. Cambio en las columnas a mostrar
     if (changes['extraColumns'] && this.extraColumns) {
-      this.displayedColumns = this.extraColumns;
+      this.displayedColumns = [...this.extraColumns];
     }
 
     this.cdr.detectChanges();
   }
 
+  /**
+   * Indica si la tabla tiene al menos una columna configurada para totalizar.
+   */
+  get hasTotalColumns(): boolean {
+    return this.dataColumns.some(col => col.isTotal === true);
+  }
 
-  openDialog(data: any) {
+  /**
+   * Suma los valores de la columna marcada con isTotal.
+   * Usa filteredData para que el total refleje los filtros activos.
+   */
+  getColumnTotal(col: columnsTable): number {
+    if (!col.isTotal) {
+      return 0;
+    }
+
+    return this.dataSource.filteredData.reduce((total: number, row: any) => {
+      const value = this.getCellValue(row, col);
+
+      if (value === null || value === undefined || value === '') {
+        return total;
+      }
+
+      const numericValue = this.toNumber(value);
+      return numericValue === null ? total : total + numericValue;
+    }, 0);
+  }
+
+  /**
+   * Obtiene el valor de una celda, incluyendo columnas cStock.
+   */
+  private getCellValue(row: any, col: columnsTable): unknown {
+    if (col.extraProperty === 'cStock') {
+      return row?.cStock?.[col.propertyValue];
+    }
+
+    return row?.[col.propertyValue];
+  }
+
+  /**
+   * Convierte números o textos numéricos a number.
+   * Acepta, por ejemplo, 125, 125.50 y "125.50".
+   */
+  private toNumber(value: unknown): number | null {
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : null;
+    }
+
+    if (typeof value !== 'string') {
+      return null;
+    }
+
+    const normalizedValue = value.trim().replace(/,/g, '');
+
+    if (!normalizedValue) {
+      return null;
+    }
+
+    const numericValue = Number(normalizedValue);
+    return Number.isFinite(numericValue) ? numericValue : null;
+  }
+
+  openDialog(data: any): void {
     this.dialog.open(MtMarcacionesEmployes, {
       panelClass: 'modal-mediano',
       data: {
@@ -87,112 +152,129 @@ export class MtDatatable implements OnInit, OnChanges, AfterViewInit {
     });
   }
 
-  openDialogBallot(codeBallot: string) {
+  openDialogBallot(codeBallot: string): void {
     this.dialog.open(MtViewPapeleta, {
       panelClass: 'modal-grande',
-      data: { codeBallot: codeBallot },
+      data: { codeBallot }
     });
   }
 
-
   /**
-   * Configura el predicado de filtro una sola vez para mejorar el rendimiento
+   * Configura el predicado que utiliza la tabla para aplicar filtros.
    */
-  private setupFilterPredicate() {
-    this.dataSource.filterPredicate = (data: any, filter: string) => {
-
-      // El filter ya viene como string, pero evitamos parsear si es posible
+  private setupFilterPredicate(): void {
+    this.dataSource.filterPredicate = (data: any, filter: string): boolean => {
       const searchTerms = JSON.parse(filter);
 
       return Object.keys(searchTerms).every(columnKey => {
         const searchTerm = searchTerms[columnKey];
-        if (!searchTerm || (Array.isArray(searchTerm) && searchTerm.length === 0)) return true;
+
+        if (!searchTerm || (Array.isArray(searchTerm) && searchTerm.length === 0)) {
+          return true;
+        }
 
         const cellValue = data[columnKey]?.toString().toLowerCase() || '';
 
         if (Array.isArray(searchTerm)) {
-          return searchTerm.some(v => v.toString().toLowerCase() === cellValue);
+          return searchTerm.some(
+            value => value.toString().toLowerCase() === cellValue
+          );
         }
+
         return cellValue.includes(searchTerm.toString().toLowerCase());
       });
     };
   }
 
   /**
-   * Actualización dinámica de filtros desde selects
+   * Actualiza los filtros desde los selects.
    */
-  onChangeSelect(data: any[], columnDef: string) {
+  onChangeSelect(data: any[], columnDef: string): void {
     const keys = data?.map(item => item.key) || [];
     this.applyFilterTable(null, columnDef, keys);
   }
 
   /**
-   * Aplica el filtro consolidado. 
-   * Maneja tanto inputs de texto como combos multiselect.
+   * Aplica el filtro de texto o de selección múltiple.
    */
-  applyFilterTable(event: any, columnDef: string, cboValue?: any[]) {
+  applyFilterTable(
+    event: any,
+    columnDef: string,
+    cboValue?: any[]
+  ): void {
+    const column = this.dataColumns.find(
+      item => item.matColumnDef === columnDef
+    );
 
-    const colIndex = this.dataColumns.findIndex(t => t.matColumnDef === columnDef);
-    if (colIndex === -1) return;
+    if (!column) {
+      return;
+    }
 
-    const column = this.dataColumns[colIndex];
-    const rawValue = cboValue !== undefined ? cboValue : (event.target as HTMLInputElement).value;
+    const rawValue = cboValue !== undefined
+      ? cboValue
+      : (event?.target as HTMLInputElement)?.value ?? '';
 
-    // Actualizamos estado visual del filtro
-    column.filterActive = !!(Array.isArray(rawValue) ? rawValue.length : rawValue);
+    column.filterActive = Array.isArray(rawValue)
+      ? rawValue.length > 0
+      : !!rawValue;
 
-    // Guardamos el valor para el predicado
     this.filterValues[column.propertyValue] = Array.isArray(rawValue)
       ? rawValue
       : rawValue.toString().trim().toLowerCase();
+
+    // Restablece y vuelve a aplicar el filtro.
     this.dataSource.filter = '';
-    // Trigger de filtrado
     this.dataSource.filter = JSON.stringify(this.filterValues);
-    // Notificamos al padre
+
     this.currentDataFilter.emit(this.dataSource.filteredData);
     this.cdr.detectChanges();
   }
 
   /**
-   * Construye las opciones de los combos basados en la data actual
+   * Construye opciones únicas para las columnas con filtro tipo combo.
    */
-  onParserFilterCbo() {
-    if (!this.dataColumns || !this.dataIn) return;
+  onParserFilterCbo(): void {
+    if (!this.dataColumns || !this.dataIn) {
+      return;
+    }
 
-    this.dataColumns.forEach((dc) => {
-      if (dc.isCboFilter) {
-        const uniqueValues = [...new Set(this.dataIn.map(item => item[dc.propertyValue]))];
-        dc.cboFilter = uniqueValues
-          .filter(v => v != null)
+    this.dataColumns.forEach(column => {
+      if (column.isCboFilter) {
+        const uniqueValues = [
+          ...new Set(
+            this.dataIn.map(item => item[column.propertyValue])
+          )
+        ];
+
+        column.cboFilter = uniqueValues
+          .filter(value => value != null)
           .sort()
-          .map(v => ({
-            key: v.toString().toLowerCase(),
-            value: v.toString().toLowerCase()
+          .map(value => ({
+            key: value.toString().toLowerCase(),
+            value: value.toString().toLowerCase()
           }));
       }
     });
   }
 
-  onDeleteRow(row: any) {
-    // 1. Filtramos el arreglo actual eliminando el ID seleccionado
-    const data = this.dataSource.data.filter(item => item.cCodigoBarra !== row.cCodigoBarra);
+  onDeleteRow(row: any): void {
+    const data = this.dataSource.data.filter(
+      item => item.cCodigoBarra !== row.cCodigoBarra
+    );
 
-    // 2. Sobreescribimos la data del datasource (esto refresca la tabla)
     this.dataSource.data = data;
   }
 
-  onSelectedRow(row: any) {
+  onSelectedRow(row: any): void {
     this.rowSelected.emit(row);
   }
 
-  onCallback(row: any, event: string) {
+  onCallback(row: any, event: string): void {
     row['accion'] = event;
     this.callback.emit(row);
   }
-
 }
 
-// Interfaces mejoradas
 export interface columnsTable {
   isSticky: boolean;
   matColumnDef: string;
@@ -205,6 +287,7 @@ export interface columnsTable {
   cboFilter: cbo[];
   isOnline?: boolean;
   isPipeMoney?: boolean;
+  isTotal?: boolean;
 }
 
 export interface cbo {
